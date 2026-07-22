@@ -1,3 +1,64 @@
+<!-- COMPANION-REPO BANNER -->
+# Spec Kit vs. OpenSpec — Werkstattversuch (Companion Repo)
+
+Begleit-Repository zum Blogartikel **[GitHub Spec Kit vs. OpenSpec: Spec-Driven Development mit Claude Code in der Praxis](https://antonioagudo.com/blog/spec-kit-openspec-claude-code/)**.
+
+Zwei Spec-Driven-Development-Frameworks, ein konstanter Agent (Claude Code), derselbe Brownfield-Change auf einer gepinnten Baseline von `spring-petclinic-rest`. Verglichen werden ausschließlich die **Spezifikationsartefakte** — die Java-Implementierung ist Kontrollgröße. Kein Benchmark, kein Gesamtsieger.
+
+- **[`EXPERIMENT.md`](EXPERIMENT.md)** — Methodik, Konstanten, Change-Definition, Runbook.
+- **[`comparison-notes.md`](comparison-notes.md)** — der Vergleich über acht Dimensionen, jede Aussage als *beobachtet · dokumentiert · redaktionell* markiert.
+- **[`evidence/`](evidence/)** — rohe Transkripte, Build-/Test-Logs und Artefaktauszüge beider Läufe (`evidence/speckit/`, `evidence/openspec/`).
+
+## Branch-Modell
+
+| Branch | Inhalt |
+|---|---|
+| `main` | dieser Companion-Layer (Docs + Evidenz) über der Baseline |
+| `baseline` | gepinnter, grüner Ausgangsstand (Tag `experiment-baseline`) |
+| `speckit-initial-change` / `speckit-follow-up` | Lauf A — GitHub Spec Kit |
+| `openspec-initial-change` / `openspec-follow-up` | Lauf B — OpenSpec |
+
+Der Unterschied der beiden Frameworks wird erst in der **Folgeänderung** sichtbar. Am schnellsten per Diff:
+
+```bash
+# Spec Kit: Folgeänderung legt einen neuen nummerierten Ordner an (Akkretion)
+git diff baseline speckit-follow-up -- specs/
+
+# OpenSpec: Folgeänderung schreibt die eine lebende Spezifikation fort (typisiertes Delta)
+git diff baseline openspec-follow-up -- openspec/
+
+# Beide Läufe direkt gegeneinander
+git diff speckit-follow-up openspec-follow-up
+```
+
+## Reproduzieren
+
+```bash
+git switch baseline
+JAVA_HOME=~/.sdkman/candidates/java/21.0.2-open ./mvnw clean test   # 237 Tests grün
+```
+
+Details und exakte Tool-Versionen in [`EXPERIMENT.md`](EXPERIMENT.md).
+
+---
+
+## Was dieser Fork gegenüber dem Original ändert und warum
+
+Dies ist ein **Fork** von [`spring-petclinic/spring-petclinic-rest`](https://github.com/spring-petclinic/spring-petclinic-rest) (Apache License 2.0, siehe [`LICENSE.txt`](LICENSE.txt)). Er existiert einzig als reproduzierbare Grundlage für den Blogartikel **[GitHub Spec Kit vs. OpenSpec](https://antonioagudo.com/blog/spec-kit-openspec-claude-code/)** — nicht als eigenständige Weiterentwicklung der Anwendung.
+
+**Warum:** Der Artikel vergleicht, wie zwei Spec-Driven-Development-Frameworks dieselbe fachliche Änderung festhalten und fortschreiben. Dafür braucht es einen echten Brownfield-Codebestand, einen gepinnten Ausgangsstand und zwei nachvollziehbare Läufe.
+
+**Was geändert wurde:**
+
+- **Nichts am Anwendungsverhalten der Baseline.** `baseline` (Tag `experiment-baseline`, Commit `c7b5f5e`) ist unverändert gegenüber Upstream und grün (237 Tests). `main` fügt darüber nur Dokumentation hinzu, keinen Code.
+- **Zwei identische fachliche Änderungen, je einmal pro Framework** (nur auf den Experiment-Branches): ein expliziter Pet-Owner-Transfer plus eine Folgeänderung, die die Sperre für Pets mit künftigen Terminen aufhebt. Die Java-Implementierung wurde als Kontrollgröße konstant gehalten, damit sich die Läufe nur im Framework unterscheiden, nicht im Code.
+- **Ergänzte Materialien** (auf `main`): [`EXPERIMENT.md`](EXPERIMENT.md), [`comparison-notes.md`](comparison-notes.md) und [`evidence/`](evidence/). Die Rohnachweise liegen zusätzlich auf den jeweiligen Läufer-Branches (`speckit-follow-up`, `openspec-follow-up`), auf die der Artikel direkt verlinkt.
+- **Keine Rückmeldung an Upstream vorgesehen.** Die Änderungen sind experimentbezogen und nicht als Pull Request an das Ursprungsprojekt gedacht.
+
+Die ursprüngliche Projekt-Dokumentation folgt unverändert unten.
+
+---
+
 # REST version of Spring PetClinic Sample Application (spring-framework-petclinic extension)
 
 [![Java Build Status](https://github.com/spring-petclinic/spring-petclinic-rest/actions/workflows/maven-build-master.yml/badge.svg)](https://github.com/spring-petclinic/spring-petclinic-rest/actions/workflows/maven-build-master.yml)

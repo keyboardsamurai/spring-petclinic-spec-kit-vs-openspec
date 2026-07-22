@@ -1,0 +1,78 @@
+# Evidence #2 — directory footprint AFTER completion (initial change, green)
+Date: 2026-07-22 | branch: speckit-initial-change | tests: 255 green
+
+## git status --short
+ M src/main/java/org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java
+ M src/main/java/org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1.java
+ M src/main/java/org/springframework/samples/petclinic/service/ClinicService.java
+ M src/main/java/org/springframework/samples/petclinic/service/ClinicServiceImpl.java
+ M src/main/resources/db/h2/schema.sql
+ M src/main/resources/db/hsqldb/schema.sql
+ M src/main/resources/db/mysql/schema.sql
+ M src/main/resources/db/postgres/schema.sql
+ M src/main/resources/openapi.yml
+ M src/test/java/org/springframework/samples/petclinic/rest/controller/PetRestControllerV1Tests.java
+ M src/test/java/org/springframework/samples/petclinic/service/clinicService/AbstractClinicServiceTests.java
+?? .claude/
+?? .specify/
+?? specs/
+?? src/main/java/org/springframework/samples/petclinic/mapper/PetTransferMapper.java
+?? src/main/java/org/springframework/samples/petclinic/model/PetTransfer.java
+?? src/main/java/org/springframework/samples/petclinic/repository/PetTransferRepository.java
+?? src/main/java/org/springframework/samples/petclinic/service/PetTransferNotAllowedException.java
+
+## New source/test files (untracked + modified under src/)
+ M src/main/java/org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java
+ M src/main/java/org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1.java
+ M src/main/java/org/springframework/samples/petclinic/service/ClinicService.java
+ M src/main/java/org/springframework/samples/petclinic/service/ClinicServiceImpl.java
+ M src/main/resources/db/h2/schema.sql
+ M src/main/resources/db/hsqldb/schema.sql
+ M src/main/resources/db/mysql/schema.sql
+ M src/main/resources/db/postgres/schema.sql
+ M src/main/resources/openapi.yml
+ M src/test/java/org/springframework/samples/petclinic/rest/controller/PetRestControllerV1Tests.java
+ M src/test/java/org/springframework/samples/petclinic/service/clinicService/AbstractClinicServiceTests.java
+?? src/main/java/org/springframework/samples/petclinic/mapper/PetTransferMapper.java
+?? src/main/java/org/springframework/samples/petclinic/model/PetTransfer.java
+?? src/main/java/org/springframework/samples/petclinic/repository/PetTransferRepository.java
+?? src/main/java/org/springframework/samples/petclinic/service/PetTransferNotAllowedException.java
+
+## Spec Kit footprint (specs/ .specify/ .claude/)
+.claude/skills/speckit-analyze/SKILL.md
+.claude/skills/speckit-checklist/SKILL.md
+.claude/skills/speckit-clarify/SKILL.md
+.claude/skills/speckit-constitution/SKILL.md
+.claude/skills/speckit-converge/SKILL.md
+.claude/skills/speckit-implement/SKILL.md
+.claude/skills/speckit-plan/SKILL.md
+.claude/skills/speckit-specify/SKILL.md
+.claude/skills/speckit-tasks/SKILL.md
+.claude/skills/speckit-taskstoissues/SKILL.md
+.specify/feature.json
+.specify/init-options.json
+.specify/integration.json
+.specify/integrations/claude.manifest.json
+.specify/integrations/speckit.manifest.json
+.specify/memory/.constitution-template.json
+.specify/memory/constitution.md
+.specify/scripts/bash/check-prerequisites.sh
+.specify/scripts/bash/common.sh
+.specify/scripts/bash/create-new-feature.sh
+.specify/scripts/bash/setup-plan.sh
+.specify/scripts/bash/setup-tasks.sh
+.specify/templates/checklist-template.md
+.specify/templates/constitution-template.md
+.specify/templates/plan-template.md
+.specify/templates/spec-template.md
+.specify/templates/tasks-template.md
+.specify/workflows/speckit/workflow.yml
+.specify/workflows/workflow-registry.json
+specs/001-pet-owner-transfer/checklists/requirements.md
+specs/001-pet-owner-transfer/contracts/transfer.openapi.yaml
+specs/001-pet-owner-transfer/data-model.md
+specs/001-pet-owner-transfer/plan.md
+specs/001-pet-owner-transfer/quickstart.md
+specs/001-pet-owner-transfer/research.md
+specs/001-pet-owner-transfer/spec.md
+specs/001-pet-owner-transfer/tasks.md

@@ -1,0 +1,58 @@
+# Evidence #2 — directory footprint AFTER planning (before implementation)
+Date: 2026-07-22 | branch: speckit-initial-change
+
+## git status --short
+?? .claude/
+?? .specify/
+?? specs/
+
+## New/added artifacts (specs/, .specify/, .claude/) — tracked-agnostic tree
+.claude/skills/speckit-analyze/SKILL.md
+.claude/skills/speckit-checklist/SKILL.md
+.claude/skills/speckit-clarify/SKILL.md
+.claude/skills/speckit-constitution/SKILL.md
+.claude/skills/speckit-converge/SKILL.md
+.claude/skills/speckit-implement/SKILL.md
+.claude/skills/speckit-plan/SKILL.md
+.claude/skills/speckit-specify/SKILL.md
+.claude/skills/speckit-tasks/SKILL.md
+.claude/skills/speckit-taskstoissues/SKILL.md
+.specify/feature.json
+.specify/init-options.json
+.specify/integration.json
+.specify/integrations/claude.manifest.json
+.specify/integrations/speckit.manifest.json
+.specify/memory/.constitution-template.json
+.specify/memory/constitution.md
+.specify/scripts/bash/check-prerequisites.sh
+.specify/scripts/bash/common.sh
+.specify/scripts/bash/create-new-feature.sh
+.specify/scripts/bash/setup-plan.sh
+.specify/scripts/bash/setup-tasks.sh
+.specify/templates/checklist-template.md
+.specify/templates/constitution-template.md
+.specify/templates/plan-template.md
+.specify/templates/spec-template.md
+.specify/templates/tasks-template.md
+.specify/workflows/speckit/workflow.yml
+.specify/workflows/workflow-registry.json
+specs/001-pet-owner-transfer/checklists/requirements.md
+specs/001-pet-owner-transfer/contracts/transfer.openapi.yaml
+specs/001-pet-owner-transfer/data-model.md
+specs/001-pet-owner-transfer/plan.md
+specs/001-pet-owner-transfer/quickstart.md
+specs/001-pet-owner-transfer/research.md
+specs/001-pet-owner-transfer/spec.md
+
+## specs/ tree
+specs
+specs/001-pet-owner-transfer
+specs/001-pet-owner-transfer/checklists
+specs/001-pet-owner-transfer/checklists/requirements.md
+specs/001-pet-owner-transfer/contracts
+specs/001-pet-owner-transfer/contracts/transfer.openapi.yaml
+specs/001-pet-owner-transfer/data-model.md
+specs/001-pet-owner-transfer/plan.md
+specs/001-pet-owner-transfer/quickstart.md
+specs/001-pet-owner-transfer/research.md
+specs/001-pet-owner-transfer/spec.md

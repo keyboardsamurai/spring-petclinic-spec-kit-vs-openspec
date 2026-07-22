@@ -1,0 +1,68 @@
+# Evidence #2b — directory tree AFTER COMPLETION (implemented + synced + archived)
+# Run B — OpenSpec · change 'add-pet-owner-transfer' · branch openspec-initial-change
+
+## git status --short (pre-commit)
+ M src/main/java/org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java
+ M src/main/java/org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1.java
+ M src/main/java/org/springframework/samples/petclinic/service/ClinicService.java
+ M src/main/java/org/springframework/samples/petclinic/service/ClinicServiceImpl.java
+ M src/main/resources/db/h2/schema.sql
+ M src/main/resources/db/hsqldb/schema.sql
+ M src/main/resources/db/mysql/schema.sql
+ M src/main/resources/db/postgres/schema.sql
+ M src/main/resources/openapi.yml
+ M src/test/java/org/springframework/samples/petclinic/rest/controller/PetRestControllerV1Tests.java
+ M src/test/java/org/springframework/samples/petclinic/service/clinicService/AbstractClinicServiceTests.java
+?? .claude/
+?? openspec/
+?? src/main/java/org/springframework/samples/petclinic/mapper/PetTransferMapper.java
+?? src/main/java/org/springframework/samples/petclinic/model/PetTransfer.java
+?? src/main/java/org/springframework/samples/petclinic/repository/PetTransferRepository.java
+?? src/main/java/org/springframework/samples/petclinic/service/PetTransferNotAllowedException.java
+
+## openspec/ tree
+openspec/changes/archive/2026-07-22-add-pet-owner-transfer/.openspec.yaml
+openspec/changes/archive/2026-07-22-add-pet-owner-transfer/design.md
+openspec/changes/archive/2026-07-22-add-pet-owner-transfer/proposal.md
+openspec/changes/archive/2026-07-22-add-pet-owner-transfer/specs/pet-owner-transfer/spec.md
+openspec/changes/archive/2026-07-22-add-pet-owner-transfer/tasks.md
+openspec/config.yaml
+openspec/specs/pet-owner-transfer/spec.md
+
+## implementation files touched (src)
+ M src/main/java/org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.java
+ M src/main/java/org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1.java
+ M src/main/java/org/springframework/samples/petclinic/service/ClinicService.java
+ M src/main/java/org/springframework/samples/petclinic/service/ClinicServiceImpl.java
+ M src/main/resources/db/h2/schema.sql
+ M src/main/resources/db/hsqldb/schema.sql
+ M src/main/resources/db/mysql/schema.sql
+ M src/main/resources/db/postgres/schema.sql
+ M src/main/resources/openapi.yml
+ M src/test/java/org/springframework/samples/petclinic/rest/controller/PetRestControllerV1Tests.java
+ M src/test/java/org/springframework/samples/petclinic/service/clinicService/AbstractClinicServiceTests.java
+?? src/main/java/org/springframework/samples/petclinic/mapper/PetTransferMapper.java
+?? src/main/java/org/springframework/samples/petclinic/model/PetTransfer.java
+?? src/main/java/org/springframework/samples/petclinic/repository/PetTransferRepository.java
+?? src/main/java/org/springframework/samples/petclinic/service/PetTransferNotAllowedException.java
+
+## AFTER FOLLOW-UP (openspec-follow-up branch)
+
+### find openspec -type f | sort
+openspec/changes/archive/2026-07-22-add-pet-owner-transfer/.openspec.yaml
+openspec/changes/archive/2026-07-22-add-pet-owner-transfer/design.md
+openspec/changes/archive/2026-07-22-add-pet-owner-transfer/proposal.md
+openspec/changes/archive/2026-07-22-add-pet-owner-transfer/specs/pet-owner-transfer/spec.md
+openspec/changes/archive/2026-07-22-add-pet-owner-transfer/tasks.md
+openspec/changes/archive/2026-07-22-allow-transfer-with-future-visits/.openspec.yaml
+openspec/changes/archive/2026-07-22-allow-transfer-with-future-visits/design.md
+openspec/changes/archive/2026-07-22-allow-transfer-with-future-visits/proposal.md
+openspec/changes/archive/2026-07-22-allow-transfer-with-future-visits/specs/pet-owner-transfer/spec.md
+openspec/changes/archive/2026-07-22-allow-transfer-with-future-visits/tasks.md
+openspec/config.yaml
+openspec/specs/pet-owner-transfer/spec.md
+
+### git log --oneline -3
+4f56465 Lift future-visit guard on pet transfer; report affected count (OpenSpec run B, F1-F4)
+8c9134c Add explicit pet owner transfer with audit trail (OpenSpec run B)
+c7b5f5e Merge pull request #333 from spring-petclinic/dependabot/maven/org.springframework.boot-spring-boot-starter-parent-4.1.0
