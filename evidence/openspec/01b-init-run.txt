@@ -1,0 +1,23 @@
+=== COMMAND: openspec init --tools claude ===
+Note: OpenSpec collects anonymous usage stats. Opt out: OPENSPEC_TELEMETRY=0
+- Creating OpenSpec structure...
+▌ OpenSpec structure created
+- Setting up Claude Code...
+✔ Setup complete for Claude Code
+
+OpenSpec Setup Complete
+
+Created: Claude Code
+6 skills and 6 commands in .claude/
+Config: openspec/config.yaml (schema: spec-driven)
+
+Getting started:
+  Start your first change: /opsx:propose "your idea"
+
+Learn more: https://github.com/Fission-AI/OpenSpec
+Feedback:   https://github.com/Fission-AI/OpenSpec/issues
+
+Restart your IDE for slash commands to take effect.
+
+
+=== EXIT: 0 ===
