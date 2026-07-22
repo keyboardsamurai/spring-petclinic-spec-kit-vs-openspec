@@ -54,6 +54,19 @@ CREATE TABLE IF NOT EXISTS visits (
   FOREIGN KEY (pet_id) REFERENCES pets(id)
 ) engine=InnoDB;
 
+CREATE TABLE IF NOT EXISTS pet_transfers (
+  id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  pet_id INT(4) UNSIGNED NOT NULL,
+  previous_owner_id INT(4) UNSIGNED NOT NULL,
+  new_owner_id INT(4) UNSIGNED NOT NULL,
+  transfer_date DATETIME NOT NULL,
+  reason VARCHAR(255) NOT NULL,
+  INDEX(pet_id),
+  FOREIGN KEY (pet_id) REFERENCES pets(id),
+  FOREIGN KEY (previous_owner_id) REFERENCES owners(id),
+  FOREIGN KEY (new_owner_id) REFERENCES owners(id)
+) engine=InnoDB;
+
 CREATE TABLE IF NOT EXISTS users (
   username VARCHAR(20) NOT NULL ,
   password VARCHAR(60) NOT NULL ,
