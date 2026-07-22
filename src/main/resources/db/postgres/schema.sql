@@ -57,7 +57,8 @@ CREATE TABLE IF NOT EXISTS pet_transfers (
                                       previous_owner_id INT NOT NULL REFERENCES owners (id),
                                       new_owner_id      INT NOT NULL REFERENCES owners (id),
                                       transfer_date     TIMESTAMP NOT NULL,
-                                      reason            TEXT NOT NULL
+                                      reason            TEXT NOT NULL,
+                                      future_visits_affected INT NOT NULL DEFAULT 0
 );
 CREATE INDEX ON pet_transfers (pet_id);
 

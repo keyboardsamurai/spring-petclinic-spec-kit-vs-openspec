@@ -72,7 +72,8 @@ CREATE TABLE pet_transfers (
   previous_owner_id INTEGER NOT NULL,
   new_owner_id      INTEGER NOT NULL,
   transfer_date     TIMESTAMP NOT NULL,
-  reason            VARCHAR(255) NOT NULL
+  reason            VARCHAR(255) NOT NULL,
+  future_visits_affected INTEGER DEFAULT 0 NOT NULL
 );
 ALTER TABLE pet_transfers ADD CONSTRAINT fk_pet_transfers_pets FOREIGN KEY (pet_id) REFERENCES pets (id);
 ALTER TABLE pet_transfers ADD CONSTRAINT fk_pet_transfers_previous_owners FOREIGN KEY (previous_owner_id) REFERENCES owners (id);
