@@ -21,7 +21,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.samples.petclinic.model.*;
+import org.springframework.samples.petclinic.repository.PetTransferRepository;
 import org.springframework.samples.petclinic.service.ClinicService;
+import org.springframework.samples.petclinic.service.PetTransferNotAllowedException;
 import org.springframework.samples.petclinic.util.EntityUtils;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +35,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * <p> Base class for {@link ClinicService} integration tests. </p> <p> Subclasses should specify Spring context
@@ -58,6 +61,9 @@ abstract class AbstractClinicServiceTests {
 
     @Autowired
     protected ClinicService clinicService;
+
+    @Autowired
+    protected PetTransferRepository petTransferRepository;
 
     @Test
     void shouldFindOwnersByLastName() {
@@ -522,6 +528,69 @@ abstract class AbstractClinicServiceTests {
                     actual -> actual.getName().equals(expected.getName())
                     && actual.getId().equals(expected.getId()))).isTrue();
         }
+    }
+
+    @Test
+    @Transactional
+    void shouldTransferPetToNewOwner() {
+        Pet pet = this.clinicService.findPetById(1);
+        Integer originalOwnerId = pet.getOwner().getId();
+        assertThat(originalOwnerId).isEqualTo(1);
+
+        this.clinicService.transferPet(1, 2, "Rehomed");
+
+        Pet transferred = this.clinicService.findPetById(1);
+        assertThat(transferred.getOwner().getId()).isEqualTo(2);
+    }
+
+    @Test
+    @Transactional
+    void shouldWriteAuditRecordOnTransfer() {
+        PetTransfer transfer = this.clinicService.transferPet(1, 2, "Rehomed");
+
+        assertThat(transfer).isNotNull();
+        assertThat(transfer.getPreviousOwner()).isNotNull();
+        assertThat(transfer.getPreviousOwner().getId()).isEqualTo(1);
+        assertThat(transfer.getNewOwner()).isNotNull();
+        assertThat(transfer.getNewOwner().getId()).isEqualTo(2);
+        assertThat(transfer.getTransferDate()).isNotNull();
+        assertThat(transfer.getReason()).isEqualTo("Rehomed");
+
+        List<PetTransfer> rows = this.petTransferRepository.findByPetIdOrderByIdDesc(1);
+        assertThat(rows).hasSize(1);
+    }
+
+    @Test
+    @Transactional
+    void shouldNotTransferPetWithFutureVisit() {
+        Pet pet = this.clinicService.findPetById(1);
+        Integer originalOwnerId = pet.getOwner().getId();
+
+        Visit visit = new Visit();
+        pet.addVisit(visit);
+        visit.setDate(LocalDate.now().plusDays(7));
+        visit.setDescription("future checkup");
+        this.clinicService.saveVisit(visit);
+        this.clinicService.savePet(pet);
+
+        assertThatThrownBy(() -> this.clinicService.transferPet(1, 2, "Rehomed"))
+            .isInstanceOf(PetTransferNotAllowedException.class);
+
+        Pet unchanged = this.clinicService.findPetById(1);
+        assertThat(unchanged.getOwner().getId()).isEqualTo(originalOwnerId);
+    }
+
+    @Test
+    @Transactional
+    void shouldBeIdempotentWhenTransferringToSameOwner() {
+        this.clinicService.transferPet(1, 2, "Rehomed");
+        this.clinicService.transferPet(1, 2, "Rehomed");
+
+        Pet pet = this.clinicService.findPetById(1);
+        assertThat(pet.getOwner().getId()).isEqualTo(2);
+
+        List<PetTransfer> rows = this.petTransferRepository.findByPetIdOrderByIdDesc(1);
+        assertThat(rows).hasSize(1);
     }
 
     void clearCache() {}

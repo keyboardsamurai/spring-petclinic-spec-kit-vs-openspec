@@ -46,6 +46,7 @@ public class ClinicServiceImpl implements ClinicService {
     private final VisitRepository visitRepository;
     private final SpecialtyRepository specialtyRepository;
     private final PetTypeRepository petTypeRepository;
+    private final PetTransferRepository petTransferRepository;
 
     public ClinicServiceImpl(
         PetRepository petRepository,
@@ -53,13 +54,15 @@ public class ClinicServiceImpl implements ClinicService {
         OwnerRepository ownerRepository,
         VisitRepository visitRepository,
         SpecialtyRepository specialtyRepository,
-        PetTypeRepository petTypeRepository) {
+        PetTypeRepository petTypeRepository,
+        PetTransferRepository petTransferRepository) {
         this.petRepository = petRepository;
         this.vetRepository = vetRepository;
         this.ownerRepository = ownerRepository;
         this.visitRepository = visitRepository;
         this.specialtyRepository = specialtyRepository;
         this.petTypeRepository = petTypeRepository;
+        this.petTransferRepository = petTransferRepository;
     }
 
     @Override
@@ -252,6 +255,35 @@ public class ClinicServiceImpl implements ClinicService {
     @Transactional(readOnly = true)
     public List<Specialty> findSpecialtiesByNameIn(Set<String> names) {
         return findEntityById(() -> specialtyRepository.findSpecialtiesByNameIn(names));
+    }
+
+    @Override
+    @Transactional
+    public PetTransfer transferPet(int petId, int newOwnerId, String reason) {
+        Pet pet = petRepository.findById(petId);                 // returns null if missing
+        if (pet == null) throw new ObjectRetrievalFailureException(Pet.class, petId);
+        Owner newOwner = ownerRepository.findById(newOwnerId);
+        if (newOwner == null) throw new ObjectRetrievalFailureException(Owner.class, newOwnerId);
+        // Idempotent no-op: pet already belongs to the target owner
+        if (pet.getOwner() != null && pet.getOwner().getId().equals(newOwner.getId())) {
+            List<PetTransfer> existing = petTransferRepository.findByPetIdOrderByIdDesc(petId);
+            return existing.isEmpty() ? null : existing.get(0);
+        }
+        // Future-visit guard (AC4)
+        boolean hasFutureVisit = pet.getVisits().stream()
+            .anyMatch(v -> v.getDate() != null && v.getDate().isAfter(java.time.LocalDate.now()));
+        if (hasFutureVisit) throw new PetTransferNotAllowedException("Pet " + petId + " has future visits and cannot be transferred");
+        Owner previousOwner = pet.getOwner();
+        pet.setOwner(newOwner);
+        petRepository.save(pet);
+        PetTransfer transfer = new PetTransfer();
+        transfer.setPet(pet);
+        transfer.setPreviousOwner(previousOwner);
+        transfer.setNewOwner(newOwner);
+        transfer.setTransferDate(java.time.LocalDateTime.now());
+        transfer.setReason(reason);
+        petTransferRepository.save(transfer);
+        return transfer;
     }
 
     private <T> T findEntityById(Supplier<T> supplier) {

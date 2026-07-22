@@ -1,0 +1,120 @@
+# OpenAPI fragment for the pet-owner-transfer operation.
+# This is the design-time contract; it is merged into src/main/resources/openapi.yml at implement time.
+
+paths:
+  /pets/{petId}/transfer:
+    post:
+      tags:
+        - pets
+      operationId: transferPet
+      summary: Transfer a pet to a different owner
+      description: >
+        Reassigns a pet from its current owner to another existing owner and records an immutable
+        audit entry. This is the only way to change a pet's owner; the normal pet update cannot.
+      parameters:
+        - name: petId
+          in: path
+          description: The ID of the pet to transfer.
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetTransferRequest'
+      responses:
+        200:
+          description: Transfer completed (or already in the requested state — idempotent no-op).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PetTransfer'
+        400:
+          description: Bad request (missing newOwnerId or reason).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        404:
+          description: Pet or target owner not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        409:
+          description: Transfer not allowed — the pet has one or more future visits.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        500:
+          description: Server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+components:
+  schemas:
+    PetTransferRequest:
+      title: Pet transfer request
+      description: The receiving owner and the reason for a pet ownership transfer.
+      type: object
+      properties:
+        newOwnerId:
+          title: New owner ID
+          description: The ID of the owner who will receive the pet.
+          type: integer
+          format: int32
+          minimum: 1
+          example: 2
+        reason:
+          title: Reason
+          description: Why the pet is being transferred.
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: Rehomed to a family member
+      required:
+        - newOwnerId
+        - reason
+    PetTransfer:
+      title: Pet transfer
+      description: An immutable audit record of a pet ownership transfer.
+      type: object
+      properties:
+        id:
+          title: ID
+          description: The ID of the audit record (absent when the call was an idempotent no-op with no prior transfer).
+          type: integer
+          format: int32
+          minimum: 0
+          readOnly: true
+        petId:
+          type: integer
+          format: int32
+          readOnly: true
+        previousOwnerId:
+          type: integer
+          format: int32
+          readOnly: true
+        newOwnerId:
+          type: integer
+          format: int32
+          readOnly: true
+        transferDate:
+          type: string
+          format: date-time
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+      required:
+        - petId
+        - previousOwnerId
+        - newOwnerId

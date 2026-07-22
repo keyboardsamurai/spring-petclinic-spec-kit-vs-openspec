@@ -24,11 +24,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.samples.petclinic.mapper.PetMapper;
+import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.model.Pet;
+import org.springframework.samples.petclinic.model.PetTransfer;
 import org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice;
 import org.springframework.samples.petclinic.rest.dto.OwnerDto;
 import org.springframework.samples.petclinic.rest.dto.PetDto;
 import org.springframework.samples.petclinic.rest.dto.PetTypeDto;
+import org.springframework.orm.ObjectRetrievalFailureException;
 import org.springframework.samples.petclinic.service.ClinicService;
 import org.springframework.samples.petclinic.service.clinicService.ApplicationTestConfig;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -41,10 +44,13 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -211,6 +217,50 @@ class PetRestControllerV1Tests {
         given(this.clinicService.findPetById(999)).willReturn(null);
         this.mockMvc.perform(delete("/api/pets/999")
                 .content(newPetAsJSON).accept(MediaType.APPLICATION_JSON_VALUE).contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "OWNER_ADMIN")
+    void testTransferPetSuccess() throws Exception {
+        Pet pet = new Pet();
+        pet.setId(1);
+        Owner previousOwner = new Owner();
+        previousOwner.setId(1);
+        Owner newOwner = new Owner();
+        newOwner.setId(2);
+        PetTransfer transfer = new PetTransfer();
+        transfer.setId(5);
+        transfer.setPet(pet);
+        transfer.setPreviousOwner(previousOwner);
+        transfer.setNewOwner(newOwner);
+        transfer.setTransferDate(LocalDateTime.now());
+        transfer.setReason("Rehomed");
+
+        given(this.clinicService.transferPet(1, 2, "Rehomed")).willReturn(transfer);
+
+        this.mockMvc.perform(post("/api/pets/1/transfer")
+                .content("{\"newOwnerId\":2,\"reason\":\"Rehomed\"}")
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType("application/json"))
+            .andExpect(jsonPath("$.petId").value(1))
+            .andExpect(jsonPath("$.previousOwnerId").value(1))
+            .andExpect(jsonPath("$.newOwnerId").value(2))
+            .andExpect(jsonPath("$.reason").value("Rehomed"));
+    }
+
+    @Test
+    @WithMockUser(roles = "OWNER_ADMIN")
+    void testTransferPetNotFound() throws Exception {
+        given(this.clinicService.transferPet(anyInt(), anyInt(), anyString()))
+            .willThrow(new ObjectRetrievalFailureException(Pet.class, 999));
+
+        this.mockMvc.perform(post("/api/pets/999/transfer")
+                .content("{\"newOwnerId\":2,\"reason\":\"Rehomed\"}")
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(status().isNotFound());
     }
 
