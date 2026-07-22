@@ -236,6 +236,7 @@ class PetRestControllerV1Tests {
         transfer.setNewOwner(newOwner);
         transfer.setTransferDate(LocalDateTime.now());
         transfer.setReason("Rehomed");
+        transfer.setFutureVisitsAffected(2);
 
         given(this.clinicService.transferPet(1, 2, "Rehomed")).willReturn(transfer);
 
@@ -248,7 +249,8 @@ class PetRestControllerV1Tests {
             .andExpect(jsonPath("$.petId").value(1))
             .andExpect(jsonPath("$.previousOwnerId").value(1))
             .andExpect(jsonPath("$.newOwnerId").value(2))
-            .andExpect(jsonPath("$.reason").value("Rehomed"));
+            .andExpect(jsonPath("$.reason").value("Rehomed"))
+            .andExpect(jsonPath("$.futureVisitsAffected").value(2));
     }
 
     @Test

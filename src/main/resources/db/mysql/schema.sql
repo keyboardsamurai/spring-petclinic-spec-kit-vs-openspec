@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS pet_transfers (
   new_owner_id INT(4) UNSIGNED NOT NULL,
   transfer_date DATETIME NOT NULL,
   reason VARCHAR(255) NOT NULL,
+  future_visits_affected INT(4) UNSIGNED NOT NULL DEFAULT 0,
   INDEX(pet_id),
   FOREIGN KEY (pet_id) REFERENCES pets(id),
   FOREIGN KEY (previous_owner_id) REFERENCES owners(id),

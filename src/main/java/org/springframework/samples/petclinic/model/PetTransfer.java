@@ -43,6 +43,9 @@ public class PetTransfer extends BaseEntity {
     @Column(name = "reason")
     private String reason;
 
+    @Column(name = "future_visits_affected")
+    private int futureVisitsAffected;
+
     public Pet getPet() {
         return this.pet;
     }
@@ -81,6 +84,14 @@ public class PetTransfer extends BaseEntity {
 
     public void setReason(String reason) {
         this.reason = reason;
+    }
+
+    public int getFutureVisitsAffected() {
+        return this.futureVisitsAffected;
+    }
+
+    public void setFutureVisitsAffected(int futureVisitsAffected) {
+        this.futureVisitsAffected = futureVisitsAffected;
     }
 
 }

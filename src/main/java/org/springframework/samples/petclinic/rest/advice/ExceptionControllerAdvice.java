@@ -30,7 +30,6 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.samples.petclinic.rest.controller.BindingErrorsResponse;
 import org.springframework.samples.petclinic.rest.dto.ValidationMessageDto;
-import org.springframework.samples.petclinic.service.PetTransferNotAllowedException;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -145,25 +144,6 @@ public class ExceptionControllerAdvice {
             detail.setProperty("schemaValidationErrors", schemaValidationErrors);
             return ResponseEntity.status(status).body(detail);
         }
-        return ResponseEntity.status(status).body(detail);
-    }
-
-    /**
-     * Handles {@link PetTransferNotAllowedException} thrown when a pet transfer violates a business rule.
-     *
-     * @param e The {@link PetTransferNotAllowedException} to be handled
-     * @param request {@link HttpServletRequest} object referring to the current request.
-     * @return A {@link ResponseEntity} containing the error information and a 409 Conflict status
-     */
-    @ExceptionHandler(PetTransferNotAllowedException.class)
-    @ResponseBody
-    public ResponseEntity<ProblemDetail> handlePetTransferNotAllowedException(PetTransferNotAllowedException e, HttpServletRequest request) {
-        logger.warn("Pet transfer not allowed at {} {}: {}",
-            request.getMethod(),
-            request.getRequestURI(),
-            e.getMessage());
-        HttpStatus status = HttpStatus.CONFLICT;
-        ProblemDetail detail = this.detailBuild(e, status, request.getRequestURL(), e.getMessage());
         return ResponseEntity.status(status).body(detail);
     }
 

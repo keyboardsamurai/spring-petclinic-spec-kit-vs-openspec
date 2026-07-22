@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS pet_transfers (
   new_owner_id INTEGER NOT NULL,
   transfer_date TIMESTAMP NOT NULL,
   reason VARCHAR(255) NOT NULL,
+  future_visits_affected INTEGER NOT NULL DEFAULT 0,
   FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE,
   FOREIGN KEY (previous_owner_id) REFERENCES owners(id) ON DELETE CASCADE,
   FOREIGN KEY (new_owner_id) REFERENCES owners(id) ON DELETE CASCADE

@@ -269,19 +269,19 @@ public class ClinicServiceImpl implements ClinicService {
             List<PetTransfer> existing = petTransferRepository.findByPetIdOrderByIdDesc(petId);
             return existing.isEmpty() ? null : existing.get(0);
         }
-        // Future-visit guard (AC4)
-        boolean hasFutureVisit = pet.getVisits().stream()
-            .anyMatch(v -> v.getDate() != null && v.getDate().isAfter(java.time.LocalDate.now()));
-        if (hasFutureVisit) throw new PetTransferNotAllowedException("Pet " + petId + " has future visits and cannot be transferred");
         Owner previousOwner = pet.getOwner();
         pet.setOwner(newOwner);
         petRepository.save(pet);
+        int futureVisits = (int) pet.getVisits().stream()
+            .filter(v -> v.getDate() != null && v.getDate().isAfter(java.time.LocalDate.now()))
+            .count();
         PetTransfer transfer = new PetTransfer();
         transfer.setPet(pet);
         transfer.setPreviousOwner(previousOwner);
         transfer.setNewOwner(newOwner);
         transfer.setTransferDate(java.time.LocalDateTime.now());
         transfer.setReason(reason);
+        transfer.setFutureVisitsAffected(futureVisits);
         petTransferRepository.save(transfer);
         return transfer;
     }

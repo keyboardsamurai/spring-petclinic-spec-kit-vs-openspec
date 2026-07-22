@@ -1134,12 +1134,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
-        409:
-          description: Transfer not allowed — the pet has one or more future visits.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetail'
         500:
           description: Server error.
           content:
@@ -2317,6 +2311,13 @@ components:
           readOnly: true
         reason:
           type: string
+          readOnly: true
+        futureVisitsAffected:
+          title: Future visits affected
+          description: Number of future visits the pet had at transfer time; they remain linked to the pet.
+          type: integer
+          format: int32
+          minimum: 0
           readOnly: true
       required:
         - petId

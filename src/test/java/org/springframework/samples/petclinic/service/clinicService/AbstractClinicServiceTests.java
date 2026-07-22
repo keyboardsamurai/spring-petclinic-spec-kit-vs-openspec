@@ -23,7 +23,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.samples.petclinic.model.*;
 import org.springframework.samples.petclinic.repository.PetTransferRepository;
 import org.springframework.samples.petclinic.service.ClinicService;
-import org.springframework.samples.petclinic.service.PetTransferNotAllowedException;
 import org.springframework.samples.petclinic.util.EntityUtils;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +34,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * <p> Base class for {@link ClinicService} integration tests. </p> <p> Subclasses should specify Spring context
@@ -562,22 +560,26 @@ abstract class AbstractClinicServiceTests {
 
     @Test
     @Transactional
-    void shouldNotTransferPetWithFutureVisit() {
+    void shouldTransferPetWithFutureVisitAndReportCount() {
         Pet pet = this.clinicService.findPetById(1);
-        Integer originalOwnerId = pet.getOwner().getId();
 
+        LocalDate futureDate = LocalDate.now().plusDays(7);
         Visit visit = new Visit();
         pet.addVisit(visit);
-        visit.setDate(LocalDate.now().plusDays(7));
+        visit.setDate(futureDate);
         visit.setDescription("future checkup");
         this.clinicService.saveVisit(visit);
         this.clinicService.savePet(pet);
 
-        assertThatThrownBy(() -> this.clinicService.transferPet(1, 2, "Rehomed"))
-            .isInstanceOf(PetTransferNotAllowedException.class);
+        int visitsBefore = this.clinicService.findPetById(1).getVisits().size();
 
-        Pet unchanged = this.clinicService.findPetById(1);
-        assertThat(unchanged.getOwner().getId()).isEqualTo(originalOwnerId);
+        PetTransfer t = this.clinicService.transferPet(1, 2, "Rehomed");
+
+        Pet transferred = this.clinicService.findPetById(1);
+        assertThat(transferred.getOwner().getId()).isEqualTo(2);
+        assertThat(transferred.getVisits()).hasSize(visitsBefore);
+        assertThat(transferred.getVisits()).anyMatch(v -> futureDate.equals(v.getDate()));
+        assertThat(t.getFutureVisitsAffected()).isEqualTo(1);
     }
 
     @Test
